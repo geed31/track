@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pure Pursuit 纯追踪算法 · 学习资料与落地</title>
+<style>
+  :root{
+    --bg:#0f1420;--bg2:#151c2c;--card:#1b2436;--line:#2c3a54;
+    --text:#e8edf6;--muted:#9aa9c0;
+    --accent:#5eead4;--accent2:#7c9cff;--gold:#fbbf72;--pink:#f472b6;--red:#f87171;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:radial-gradient(1200px 600px at 15% -10%,#1d2b4a 0%,transparent 55%),
+               radial-gradient(1000px 500px at 90% 0%,#16323a 0%,transparent 50%),var(--bg);
+    color:var(--text);line-height:1.7;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px 80px;}
+  header{padding:62px 0 28px;text-align:center;}
+  .kicker{display:inline-block;font-size:13px;letter-spacing:2px;font-weight:600;color:var(--accent);border:1px solid rgba(94,234,212,.35);padding:6px 16px;border-radius:999px;background:rgba(94,234,212,.07);}
+  h1{font-size:clamp(28px,5vw,46px);margin:20px 0 14px;letter-spacing:-1px;}
+  h1 .grad{background:linear-gradient(100deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .sub{color:var(--muted);font-size:16px;max-width:820px;margin:0 auto;}
+  .meta{margin-top:14px;font-size:13px;color:#6f7f99;}
+
+  .callout{background:linear-gradient(135deg,rgba(94,234,212,.10),rgba(124,156,255,.08));border:1px solid rgba(94,234,212,.3);border-radius:16px;padding:22px 26px;margin:28px 0 8px;}
+  .callout h2{font-size:19px;color:var(--accent);margin-bottom:10px;}
+  .callout p{font-size:15px;color:#c8d3e6;}
+  .callout b{color:var(--gold);}
+
+  .why{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.25);border-radius:16px;padding:20px 26px;margin-top:16px;}
+  .why h3{color:var(--red);font-size:17px;margin-bottom:8px;}
+  .why p{font-size:14px;color:#c8d3e6;}
+
+  section{margin-top:46px;}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+  .sec-head h2{font-size:24px;}
+  .sec-head .tag{font-size:13px;color:var(--muted);}
+
+  .explain{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 26px;}
+  .explain h3{font-size:18px;margin-bottom:12px;}
+  .explain h3.a{color:var(--accent);} .explain h3.b{color:var(--accent2);}
+  .explain p{font-size:14.5px;color:#c8d3e6;margin-bottom:12px;}
+  .explain ul{margin-left:20px;font-size:14px;color:#c2cde0;}
+  .explain li{margin-bottom:7px;}
+  .explain b{color:var(--gold);}
+  code{background:rgba(124,156,255,.12);color:var(--accent2);padding:1px 6px;border-radius:4px;font-size:12.5px;font-family:"SF Mono",Consolas,monospace;}
+
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0;}
+  .step{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px;}
+  .step .t{color:var(--accent2);font-weight:700;font-size:13px;}
+  .step p{font-size:12.5px;color:#c2cde0;margin-top:6px;}
+
+  .formula{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0;font-family:"SF Mono",Consolas,monospace;font-size:13.5px;color:#d6e2f2;line-height:2.1;}
+  .formula .hl{color:var(--gold);}
+  .formula .cm{color:#6f7f99;}
+
+  table.cmp{width:100%;border-collapse:collapse;margin-top:14px;font-size:13.5px;}
+  table.cmp th,table.cmp td{border:1px solid var(--line);padding:9px 12px;text-align:left;}
+  table.cmp th{background:rgba(124,156,255,.12);color:var(--accent2);font-weight:600;}
+  table.cmp td{color:#c8d3e6;}
+  table.cmp b{color:var(--gold);}
+
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+  .card{background:linear-gradient(160deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow);transition:transform .2s,border-color .2s;}
+  .card:hover{transform:translateY(-3px);border-color:#3c5075;}
+  .card h3{font-size:17px;margin-bottom:4px;line-height:1.45;}
+  .card .en{font-size:12px;color:#6f7f99;font-style:italic;margin-bottom:12px;}
+  .card p{font-size:14px;color:#c2cde0;margin-bottom:14px;}
+  .card .who{font-size:12.5px;color:var(--muted);border-left:2px solid var(--accent2);padding-left:10px;margin-bottom:16px;}
+  .card a{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--bg);background:var(--accent);text-decoration:none;padding:8px 15px;border-radius:9px;transition:filter .2s;}
+  .card a:hover{filter:brightness(1.12);}
+  .card a.alt{background:transparent;color:var(--accent);border:1px solid rgba(94,234,212,.4);}
+  .card a + a{margin-left:8px;}
+
+  .mind{background:rgba(251,191,114,.07);border:1px solid rgba(251,191,114,.28);border-radius:16px;padding:20px 26px;margin-top:18px;}
+  .mind h3{color:var(--gold);font-size:17px;margin-bottom:10px;}
+  .mind p{font-size:14px;color:#c8d3e6;}
+
+  .note{margin-top:46px;background:rgba(124,156,255,.07);border:1px solid rgba(124,156,255,.25);border-radius:16px;padding:24px 26px;}
+  .note h2{font-size:19px;margin-bottom:12px;color:var(--accent2);}
+  .note ol{margin-left:20px;font-size:14.5px;color:#c8d3e6;}
+  .note li{margin-bottom:8px;}
+  footer{text-align:center;color:#5f6f88;font-size:12px;margin-top:50px;}
+  @media(max-width:760px){.grid,.steps{grid-template-columns:1fr;} table.cmp{font-size:12px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="kicker">PURE PURSUIT</span>
+    <h1>Pure Pursuit <span class="grad">纯追踪算法</span> 资料</h1>
+    <p class="sub">最经典、最直观的几何路径跟踪算法——像开车时盯着前方一个点转动方向盘。它把你前面做好的定位结果变成底盘的 <code>(v, ω)</code> 控制指令，是"定位 → 控制"闭环的最后一环。</p>
+    <p class="meta">整理于 2026-11-30 · 所有链接均已核验可访问</p>
+  </header>
+
+  <div class="callout">
+    <h2>一句话抓住本质</h2>
+    <p>在规划好的路径上取一个前方 <b>前视距离 L<sub>d</sub></b> 处的"前视点"，让机器人沿一条<b>经过该点、且与当前朝向相切的圆弧</b>行驶；每周期重新取点、重新算圆弧。误差被隐含在"前视点的横向偏移"里——离路径越远、偏移越大、转得越猛，于是自然收敛。全部计算只有几次乘除。</p>
+  </div>
+
+  <div class="why">
+    <h3>为什么值得先学它？</h3>
+    <p>轨迹跟踪分两类：<b>基于几何追踪</b>（Pure Pursuit、Stanley）和<b>基于模型预测</b>（LQR、MPC）。Pure Pursuit 是几何类里最基础的，<b>鲁棒性高、对路径要求低、计算量极小</b>，是 Stanley / LQR / MPC 的入门台阶。对算力敏感的嵌入式底盘、低速巡检/仓储 AGV，它往往就是最优解。</p>
+  </div>
+
+  <section>
+    <div class="sec-head"><h2>① 核心思想与几何推导</h2><span class="tag">一个圆弧 + 一个前视点</span></div>
+    <div class="explain">
+      <h3 class="a">推导（以后轴中心为参考点）</h3>
+      <p>把前视点从世界系变换到车体系 <code>(lₓ, lᵧ)</code>（x 朝前、y 朝左）。圆弧过机器人当前点、且与车头方向相切 → 圆心必在 y 轴上 <code>(0, R)</code>。代入圆方程：lₓ² + (lᵧ−R)² = R²，即 lₓ² + lᵧ² = 2·R·lᵧ，而 L<sub>d</sub>² = lₓ² + lᵧ²，于是：</p>
+      <div class="formula">
+        R = L<sub>d</sub>² / (2·lᵧ)<br>
+        曲率 <span class="hl">κ = 1/R = 2·lᵧ / L<sub>d</sub>²</span>　<span class="cm">= 2·sin α / L<sub>d</sub></span><br>
+        阿克曼转向：<span class="hl">δ = arctan(κ·L) = arctan(2·L·lᵧ / L<sub>d</sub>²)</span>　<span class="cm">L 为轴距</span><br>
+        差速底盘：<span class="hl">ω = v·κ = 2·v·lᵧ / L<sub>d</sub>²</span>　<span class="cm">← 你的 ROS 底盘直接用这个</span>
+      </div>
+      <p>其中 <code>α</code> 是车身朝向与前视点连线的夹角，<code>lᵧ</code> 是前视点的横向偏移。符号直接决定转向：前视点偏左（lᵧ&gt;0）→ 左转；偏右 → 右转；正前方 → 直行。</p>
+      <div class="steps">
+        <div class="step"><div class="t">① 取位姿</div><p>订阅 odom / tf 拿到当前 (x, y, θ)</p></div>
+        <div class="step"><div class="t">② 找前视点</div><p>从最近点沿路径累加距离，找到 ≈ L<sub>d</sub> 的点</p></div>
+        <div class="step"><div class="t">③ 算曲率</div><p>变换到车体系，κ = 2·lᵧ / L<sub>d</sub>²</p></div>
+        <div class="step"><div class="t">④ 出控制</div><p>ω = v·κ，限幅后发 cmd_vel</p></div>
+      </div>
+      <p style="color:#9aa9c0;font-size:13.5px;">关键细节：找前视点应从<b>上一次的最近点</b>开始向前搜索（避免路径回环时找错）；若路径点稀疏，需在相邻两点间做<b>线性插值</b>求精确交点，否则低速下近似误差很大。</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>② 关键参数：前视距离 L<sub>d</sub></h2><span class="tag">唯一真正需要调的参数</span></div>
+    <div class="explain">
+      <p>L<sub>d</sub> 直接决定跟踪品质，本质是"看多远"：</p>
+      <table class="cmp">
+        <tr><th>取值</th><th>表现</th><th>风险</th></tr>
+        <tr><td>太小</td><td>贴线精确、转弯跟得紧</td><td>左右蛇形震荡，对噪声敏感，高速发散</td></tr>
+        <tr><td>太大</td><td>轨迹平滑、稳定</td><td>切内弯，弯道稳态误差大，反应滞后</td></tr>
+      </table>
+      <p style="margin-top:14px;"><b>最常用的做法——速度自适应：</b></p>
+      <div class="formula">
+        L<sub>d</sub> = k<sub>v</sub>·v + L<sub>d,min</sub>　<span class="cm">车速越快看得越远</span><br>
+        进阶：与曲率联动 <span class="hl">L<sub>d</sub> = L₀·(1+k·v) / (1+c·|κ|)</span>　<span class="cm">弯道缩小、直道放大，Nav2 的 Regulated PP 即此类思想</span>
+      </div>
+      <p>经验起点：小车 L<sub>d</sub> 取 0.5~1.5 m，或按 1~2 倍轴距起步，再结合速度系数微调。实测对比显示自适应方法在曲率变化道路上比固定距离误差降低约 35%。</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>③ 优缺点、场景与算法对比</h2><span class="tag">什么时候该用它 / 换它</span></div>
+    <div class="explain">
+      <p><b>适合</b>：低速移动底盘（巡检、AGV、割草机、农业车）；路径平滑、无高频大转弯；嵌入式平台（单周期几次向量运算）；看重平滑性胜过贴线精度。<br>
+      <b>不适合</b>：高速（难兼顾稳定与精度）；窄道/多障碍（只看前视点、无避障能力，需外部模块配合）；精确倒车/原地转向场景。</p>
+      <table class="cmp">
+        <tr><th>算法</th><th>核心思想</th><th>特点</th></tr>
+        <tr><td><b>Pure Pursuit</b></td><td>几何圆弧 + 前视点</td><td>最简单、计算量最小；只消除横向偏差，不直接控航向；高速欠稳</td></tr>
+        <tr><td>Stanley</td><td>横向误差 + 航向误差</td><td>前轴参考，低速好；对噪声敏感，k 过大振荡</td></tr>
+        <tr><td>LQR</td><td>线性化 + 二次型最优</td><td>需增益调度；算力低，性能受线性假设限制</td></tr>
+        <tr><td>MPC</td><td>滚动时域在线优化</td><td>能处理约束、性能上限高；算力与工程难度最大</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>④ 原理与推导资料</h2><span class="tag">从经典论文到中文精讲</span></div>
+    <div class="grid">
+      <div class="card">
+        <h3>Coulter 1992 原始技术报告</h3>
+        <div class="en">CMU-RI-TR-92-01 · 经典必读</div>
+        <p>Pure Pursuit 的奠基文献，含完整几何推导、路径表示、实现方式，以及"前视距离变化对性能影响"的洞察。所有后来者都引用它。</p>
+        <div class="who">适合：追根溯源、写论文引用</div>
+        <a href="https://www.ri.cmu.edu/pub_files/pub3/coulter_r_craig_1992_1/coulter_r_craig_1992_1.pdf" target="_blank">PDF 原文 ↗</a>
+      </div>
+      <div class="card">
+        <h3>差速机器人 Pure Pursuit 完全解析</h3>
+        <div class="en">微信公众号 · 低速移动机器人</div>
+        <p>从坐标变换、圆弧推导一路讲到差速底盘的 <code>ω = v·κ</code>，还覆盖 Regulated PP 的工程增强（曲率限速、障碍减速、原地旋转）。<b>最贴合你的底盘。</b></p>
+        <div class="who">适合：差速底盘落地，理解完整控制流程</div>
+        <a href="http://mp.weixin.qq.com/s?__biz=MzE5ODcwNTU5MA==&amp;mid=2247483818&amp;idx=1&amp;sn=a220ff47145d16a28ba9e7d108b51604" target="_blank">阅读文章 ↗</a>
+      </div>
+      <div class="card">
+        <h3>原理、推导与 C++ 实现</h3>
+        <div class="en">DAMO 开发者矩阵 · CSDN</div>
+        <p>完整推导 κ = 2lᵧ/L<sub>d</sub>²，给出前视点搜索流程与可直接用的 C++ 代码，逻辑清晰。</p>
+        <div class="who">适合：边看公式边写实现</div>
+        <a href="https://damodev.csdn.net/6977258aa16c6648a9852cca.html" target="_blank">阅读文章 ↗</a>
+      </div>
+      <div class="card">
+        <h3>剔除冗余：Pure Pursuit 的几何本质</h3>
+        <div class="en">TrueSight · 简洁推导 + Python</div>
+        <p>主张"别把简单几何复杂化"，直接给出曲率/转向角/横向误差公式、参数影响分析和可部署的 Python 代码。</p>
+        <div class="who">适合：快速抓住本质</div>
+        <a href="https://tsight.io/articles/18183757" target="_blank">阅读文章 ↗</a>
+      </div>
+      <div class="card">
+        <h3>横向控制：模型、算法与调参</h3>
+        <div class="en">云飞机器人实验室 · 自动驾驶手册</div>
+        <p>把 Pure Pursuit / Stanley / LQR / MPC 放在同一框架对比，含自适应前视距离、增益调度、执行器延迟补偿等工程要点。</p>
+        <div class="who">适合：横向控制的系统认知与调参</div>
+        <a href="https://yfrobotics.github.io/self-driving-handbook-cn/algorithm/control_lateral" target="_blank">阅读手册 ↗</a>
+      </div>
+      <div class="card">
+        <h3>MPC / PID / Stanley / PP 对比实测</h3>
+        <div class="en">AI 智能范式网 · 量化对比</div>
+        <p>双移线、连续 S 弯等场景下四种算法的误差/耗时对比表，附算法选择指南与自适应前视距离、常见问题的解决方案。</p>
+        <div class="who">适合：选型判断、调参踩坑</div>
+        <a href="https://intelliparadigm.com/article/weixin_29228781/2173816" target="_blank">阅读文章 ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>⑤ ROS / Nav2 落地</h2><span class="tag">你的重点 · 直接能跑</span></div>
+    <div class="explain">
+      <h3 class="b">两条路：自己写 vs 用 Nav2 插件</h3>
+      <p><b>自己写控制器</b>：订阅 <code>/odom</code> 或 tf（map→base_link）拿位姿 → 沿全局路径找前视点（把 map 系坐标 transform 到 base_link）→ 算 κ → 发 <code>cmd_vel</code>。这是理解算法最好的方式。<br>
+      <b>用 Nav2 的 Regulated Pure Pursuit</b>：作为 controller_server 的插件，开箱即用，还额外做了<b>曲率限速、障碍代价限速、接近终点减速、碰撞检测、原地旋转对齐</b>——把原始 PP 上车的痛点都补上了。</p>
+      <p style="color:#9aa9c0;font-size:13.5px;">Nav2 关键参数：<code>lookahead_dist</code> / <code>use_velocity_scaled_lookahead_dist</code>（速度自适应）/ <code>use_regulated_linear_velocity_scaling</code>（曲率限速）/ <code>use_collision_detection</code> / <code>use_rotate_to_heading</code>（差速车开、阿克曼车关）。</p>
+    </div>
+    <div style="height:16px"></div>
+    <div class="grid">
+      <div class="card">
+        <h3>Nav2 Regulated Pure Pursuit 官方配置</h3>
+        <div class="en">docs.nav2.org · 官方文档</div>
+        <p>每个参数的含义、默认值、完整 YAML 配置示例和发布的话题（lookahead_point、lookahead_arc），权威且随版本更新。</p>
+        <div class="who">适合：ROS2 项目直接配置</div>
+        <a href="https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/controller_plugins/configuring_regulated_pp/" target="_blank">Nav2 文档 ↗</a>
+        <a class="alt" href="https://docs.ros.org/en/humble/p/nav2_regulated_pure_pursuit_controller/" target="_blank">Humble 版 ↗</a>
+      </div>
+      <div class="card">
+        <h3>ROS 实现无人驾驶控制算法（一）</h3>
+        <div class="en">古月居 · 含 C++ 代码</div>
+        <p>从自行车模型推导到 ROS 实现：订阅 odom、找前视点、算转角，阿克曼与差速模型都讲到，是系列教程的第一篇。</p>
+        <div class="who">适合：照着写自己的 ROS 节点</div>
+        <a href="https://www.guyuehome.com/detail?id=1825485651592445954" target="_blank">阅读文章 ↗</a>
+      </div>
+      <div class="card">
+        <h3>ROS local planner 实现 Pure Pursuit</h3>
+        <div class="en">DevPress · 插件式实现</div>
+        <p>讲 r = L²/2y 的推导、坐标转换（tf::TransformListener）以及如何继承 nav_core 的 BaseLocalPlanner 接口。</p>
+        <div class="who">适合：做成 ROS1 插件接入 move_base</div>
+        <a href="https://devpress.csdn.net/v1/article/detail/129346473" target="_blank">阅读文章 ↗</a>
+      </div>
+      <div class="card">
+        <h3>基于 GPS 轨迹的 ROS 实践</h3>
+        <div class="en">chan's Blog · 带完整代码</div>
+        <p>逐行Pure Pursuit 的 ROS 实现，含 Ackermann 转向下左右轮转角/转速的计算函数——对你"记录 RTK 轨迹再跟随"的场景很对口。</p>
+        <div class="who">适合：GPS 轨迹记录 + 跟随实战</div>
+        <a href="https://chanchanchan97.github.io/2020/05/17/%E8%B7%AF%E5%BE%84%E8%B7%9F%E8%B8%AA%E2%80%94%E2%80%94Pure%20Persuit%EF%BC%88%E7%BA%AF%E8%B7%9F%E8%B8%AA%EF%BC%89%E7%AE%97%E6%B3%95" target="_blank">阅读文章 ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>⑥ 开源代码资源</h2><span class="tag">跑通、可视化、对比</span></div>
+    <div class="grid">
+      <div class="card">
+        <h3>PythonRobotics · Pure Pursuit</h3>
+        <div class="en">AtsushiSakai · 29k+ Star</div>
+        <p>教科书级 Python 实现，代码极简、带动画，PathTracking 目录下还并列 Stanley / LQR / MPC，方便横向对比。改几个参数就能直观看前视距离的影响。</p>
+        <div class="who">首推：先跑这个建立直觉</div>
+        <a href="https://github.com/AtsushiSakai/PythonRobotics/tree/master/PathTracking/pure_pursuit" target="_blank">GitHub ↗</a>
+      </div>
+      <div class="card">
+        <h3>Path Tracking Library</h3>
+        <div class="en">sunsetzks/path_tracking · Python</div>
+        <p>把 Pure Pursuit / Stanley / LQR / MPC / CGMRES NMPC 统一到一套车辆模型与轨迹接口下，含三次样条规划、可视化，适合系统性对比。</p>
+        <div class="who">适合：多算法统一框架对比</div>
+        <a href="https://github.com/sunsetzks/path_tracking" target="_blank">GitHub ↗</a>
+      </div>
+      <div class="card">
+        <h3>Pure Pursuit + PID</h3>
+        <div class="en">Ali-Hossam/pure-pursuit-PID · Python</div>
+        <p>PP 管横向、PID 管纵向速度，含插值求前视点和<b>自适应前视距离</b>实现，Notebook 形式，直接改参数看曲线。</p>
+        <div class="who">适合：横向+纵向一起做的完整示例</div>
+        <a href="https://github.com/Ali-Hossam/pure-pursuit-PID" target="_blank">GitHub ↗</a>
+      </div>
+      <div class="card">
+        <h3>PythonRobotics 项目介绍（中文）</h3>
+        <div class="en">模块地图与上手指南</div>
+        <p>讲清 PythonRobotics 的定位/建图/SLAM/规划/控制全模块结构与依赖安装，帮你把它当作贯穿整个学习路线的"可运行教科书"。</p>
+        <div class="who">适合：了解项目全貌与环境配置</div>
+        <a href="https://www.pomoai.com/hubs/AtsushiSakai/PythonRobotics" target="_blank">阅读介绍 ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="mind">
+    <h3>和之前几次内容的串联：闭环终于合上了</h3>
+    <p>你这一路走的是完整的自主导航链：<b>卡尔曼五方程</b>（状态估计内核）→ <b>单线雷达建图/定位 + RTK 全局定位 + IMU/里程计 EKF 融合</b>（知道"我在哪"）→ <b>时间同步</b>（多传感器时间戳对齐）→ 现在 <b>Pure Pursuit</b>（知道"我该怎么走"）。PP 的输入正是前面 EKF 输出的 <code>(x, y, θ)</code> 和规划器给的全局路径，输出 <code>cmd_vel</code> 给底盘。<b>定位的精度和时间戳质量，直接决定 PP 跟踪的平滑度</b>——这就是前面那些功夫的回报点。</p>
+  </div>
+
+  <div class="note">
+    <h2>建议的学习与落地顺序</h2>
+    <ol>
+      <li><b>建立直觉</b>：跑 PythonRobotics 的 pure_pursuit 示例，把 lookahead_distance 分别调大调小，观察蛇形震荡与切弯——一次就懂参数意味着什么。</li>
+      <li><b>吃透公式</b>：读差速机器人那篇 + Coulter 原始报告，亲手推一遍 κ = 2lᵧ/L<sub>d</sub>² → ω = v·κ，确认符号方向。</li>
+      <li><b>写最小实现</b>：订阅你 EKF 输出的位姿 + 一条全局路径，从最近点往前找前视点，算出 ω 发 cmd_vel。先固定 L<sub>d</sub>，再加速度自适应。</li>
+      <li><b>上 Nav2</b>：换成 Regulated Pure Pursuit 插件，打开曲率限速和碰撞检测，用 RViz 看 lookahead_point / lookahead_arc 两个调试话题。</li>
+      <li><b>验证标准</b>：直线稳态横向误差、弯道是否切内弯、转角指令是否平滑（无高频抖动）、遇到障碍是否提前减速——和你判断滤波器好坏用的是同一套"看新息/误差"的思路。</li>
+    </ol>
+  </div>
+
+  <footer>本页链接均已于 2026-11-30 核验 · 一处失效的 CSDN 镜像已用等价资源替换 · 公式符号以车体系 x 前 / y 左为准（κ = 2lᵧ/L²）</footer>
+</div>
+</body>
+</html>

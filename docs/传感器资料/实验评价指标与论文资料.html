@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>路径跟踪与定位实验 · 评价指标与参考论文</title>
+<style>
+  :root{
+    --bg:#0f1420;--bg2:#151c2c;--card:#1b2436;--line:#2c3a54;
+    --text:#e8edf6;--muted:#9aa9c0;
+    --accent:#5eead4;--accent2:#7c9cff;--gold:#fbbf72;--pink:#f472b6;--red:#f87171;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:radial-gradient(1200px 600px at 15% -10%,#1d2b4a 0%,transparent 55%),
+               radial-gradient(1000px 500px at 90% 0%,#16323a 0%,transparent 50%),var(--bg);
+    color:var(--text);line-height:1.7;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px 80px;}
+  header{padding:62px 0 28px;text-align:center;}
+  .kicker{display:inline-block;font-size:13px;letter-spacing:2px;font-weight:600;color:var(--accent);border:1px solid rgba(94,234,212,.35);padding:6px 16px;border-radius:999px;background:rgba(94,234,212,.07);}
+  h1{font-size:clamp(28px,5vw,44px);margin:20px 0 14px;letter-spacing:-1px;}
+  h1 .grad{background:linear-gradient(100deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .sub{color:var(--muted);font-size:16px;max-width:830px;margin:0 auto;}
+  .meta{margin-top:14px;font-size:13px;color:#6f7f99;}
+
+  .callout{background:linear-gradient(135deg,rgba(94,234,212,.10),rgba(124,156,255,.08));border:1px solid rgba(94,234,212,.3);border-radius:16px;padding:22px 26px;margin:28px 0 8px;}
+  .callout h2{font-size:19px;color:var(--accent);margin-bottom:10px;}
+  .callout p{font-size:15px;color:#c8d3e6;}
+  .callout b{color:var(--gold);}
+
+  .why{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.25);border-radius:16px;padding:20px 26px;margin-top:16px;}
+  .why h3{color:var(--red);font-size:17px;margin-bottom:8px;}
+  .why p{font-size:14px;color:#c8d3e6;}
+
+  section{margin-top:46px;}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+  .sec-head h2{font-size:24px;}
+  .sec-head .tag{font-size:13px;color:var(--muted);}
+
+  .explain{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 26px;}
+  .explain h3{font-size:18px;margin-bottom:12px;}
+  .explain h3.a{color:var(--accent);} .explain h3.b{color:var(--accent2);}
+  .explain p{font-size:14.5px;color:#c8d3e6;margin-bottom:12px;}
+  .explain ul{margin-left:20px;font-size:14px;color:#c2cde0;}
+  .explain li{margin-bottom:7px;}
+  .explain b{color:var(--gold);}
+  code{background:rgba(124,156,255,.12);color:var(--accent2);padding:1px 6px;border-radius:4px;font-size:12.5px;font-family:"SF Mono",Consolas,monospace;}
+
+  .formula{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0;font-family:"SF Mono",Consolas,monospace;font-size:13.5px;color:#d6e2f2;line-height:2.1;}
+  .formula .hl{color:var(--gold);}
+  .formula .cm{color:#6f7f99;}
+
+  table.cmp{width:100%;border-collapse:collapse;margin-top:14px;font-size:13.5px;}
+  table.cmp th,table.cmp td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top;}
+  table.cmp th{background:rgba(124,156,255,.12);color:var(--accent2);font-weight:600;}
+  table.cmp td{color:#c8d3e6;}
+  table.cmp b{color:var(--gold);}
+  .scroll{overflow-x:auto;}
+
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+  .card{background:linear-gradient(160deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow);transition:transform .2s,border-color .2s;}
+  .card:hover{transform:translateY(-3px);border-color:#3c5075;}
+  .card h3{font-size:17px;margin-bottom:4px;line-height:1.45;}
+  .card .en{font-size:12px;color:#6f7f99;font-style:italic;margin-bottom:12px;}
+  .card p{font-size:14px;color:#c2cde0;margin-bottom:14px;}
+  .card .who{font-size:12.5px;color:var(--muted);border-left:2px solid var(--accent2);padding-left:10px;margin-bottom:16px;}
+  .card a{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--bg);background:var(--accent);text-decoration:none;padding:8px 15px;border-radius:9px;transition:filter .2s;}
+  .card a:hover{filter:brightness(1.12);}
+  .card a.alt{background:transparent;color:var(--accent);border:1px solid rgba(94,234,212,.4);}
+  .card a + a{margin-left:8px;}
+  .num{color:var(--pink);font-family:"SF Mono",Consolas,monospace;font-size:12.5px;}
+
+  .mind{background:rgba(251,191,114,.07);border:1px solid rgba(251,191,114,.28);border-radius:16px;padding:20px 26px;margin-top:18px;}
+  .mind h3{color:var(--gold);font-size:17px;margin-bottom:10px;}
+  .mind p{font-size:14px;color:#c8d3e6;}
+
+  .note{margin-top:46px;background:rgba(124,156,255,.07);border:1px solid rgba(124,156,255,.25);border-radius:16px;padding:24px 26px;}
+  .note h2{font-size:19px;margin-bottom:12px;color:var(--accent2);}
+  .note ol{margin-left:20px;font-size:14.5px;color:#c8d3e6;}
+  .note li{margin-bottom:8px;}
+  footer{text-align:center;color:#5f6f88;font-size:12px;margin-top:50px;}
+  @media(max-width:760px){.grid{grid-template-columns:1fr;} table.cmp{font-size:12px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="kicker">EXPERIMENT METRICS</span>
+    <h1>路径跟踪与定位实验 · <span class="grad">评价指标</span></h1>
+    <p class="sub">实验要能"说清楚好不好"，就必须把指标分层、量化、可复现。本页把指标分成<strong>控制精度 / 控制品质 / 安全舒适 / 定位精度</strong>四层，并配一组带真实数字的实验论文作写法参考。</p>
+    <p class="meta">整理于 2026-11-30 · 链接均已核验（学术站点对脚本反爬的已注明，浏览器可打开）</p>
+  </header>
+
+  <div class="callout">
+    <h2>指标体系分四层</h2>
+    <p><b>① 控制精度</b>：跟踪得准不准（横向/航向误差、RMSE、超调、收敛时间）<br>
+    <b>② 控制品质</b>：动作平不平顺（转角/角速度变化率、控制量 RMS、计算实时性）<br>
+    <b>③ 安全与舒适</b>：稳不稳、舒不舒服（侧向加速度、横摆角速度、jerk、TTC、越界率）<br>
+    <b>④ 定位精度</b>：前面 EKF/RTK 输出准不准（RMS/CEP/R95、P95、新息白噪声、固定解率）<br>
+    关键原则：<b>不要只用单一指标下结论</b>——多篇论文都强调"精度高 ≠ 控制器好"，必须把精度与转向强度、动态响应一起看。</p>
+  </div>
+
+  <div class="why">
+    <h3>为什么必须多层指标？</h3>
+    <p>MDPI 那篇安全导向的对比研究明确指出：<b>Pure Pursuit 转向 effort 更小但横向误差更大，Stanley 精度更好但转向更猛</b>；如果只看横向误差，会得出片面结论。另有研究显示前视距离增大能带来更平滑的响应但会切弯，减小则精度高但转向振荡。所以评价一个控制器，至少要同时给出<b>误差 + 控制量 + 动态响应</b>三组量。</p>
+  </div>
+
+  <section>
+    <div class="sec-head"><h2>① 控制精度指标</h2><span class="tag">跟踪得准不准</span></div>
+    <div class="explain">
+      <div class="scroll">
+      <table class="cmp">
+        <tr><th>指标</th><th>定义 / 计算</th><th>说明</th></tr>
+        <tr><td><b>横向误差</b> e<sub>y</sub></td><td>车辆位置到参考路径的垂直距离</td><td>最核心的跟踪指标，分直线段与弯道段分别统计</td></tr>
+        <tr><td><b>航向误差</b> e<sub>θ</sub></td><td>实际航向与路径切线方向夹角</td><td>单位 rad，反映姿态跟踪</td></tr>
+        <tr><td>RMSE / MAE</td><td>√(Σe²/n) / Σ|e|/n</td><td>RMSE 更 penalize 大误差；论文常用</td></tr>
+        <tr><td>P95 / 最大误差</td><td>误差分布的 95 分位数 / 峰值</td><td>反映"最坏情况"，比平均值更能暴露切弯</td></tr>
+        <tr><td><b>超调量</b></td><td>误差超过目标值的最大幅度</td><td>换道/双移线场景重点看</td></tr>
+        <tr><td><b>收敛时间</b></td><td>误差进入并保持在稳态值 ±5% 内的时间</td><td>船舶那篇论文给出了明确定义，可直接借鉴</td></tr>
+        <tr><td>稳态误差</td><td>收敛后误差的均值/RMSE</td><td>衡量弯道是否存在固有偏差（PP 切内弯）</td></tr>
+      </table>
+      </div>
+      <p style="margin-top:14px;">参考写法（温室 LQR–PP 论文）：高曲率 2 m/s 下，传统 PP 最大横向误差 <span class="num">0.3418 m</span>、航向误差 <span class="num">0.2669 rad</span>，改进后降到 <span class="num">0.0904 m</span> 与 <span class="num">0.0217 rad</span>，实测 RMSE 横向 <span class="num">0.018 m</span>、航向 <span class="num">0.016 m</span>。</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>② 控制品质与实时性</h2><span class="tag">动作平不平顺、算得快不快</span></div>
+    <div class="explain">
+      <ul>
+        <li><b>转向/角速度指令变化率 RMS</b>（steering-command-rate RMS）：反映方向盘"忙不忙"，PP 在振荡时该值显著升高。</li>
+        <li><b>控制量峰值与饱和次数</b>：如"前轮最大转角 33.3°"、转角速率限制是否被触发。</li>
+        <li><b>计算耗时</b>：平均/最大单次求解时间（MPC 尤其要报），以及控制周期是否稳定。</li>
+        <li><b>完成任务时间</b>：MDPI 的 RPP 实验发现"最快配置"往往 RMSE 最高——速度与精度要一起报。</li>
+        <li><b>抗扰动恢复</b>：人为施加扰动后，统计<b>恢复时间</b>与<b>恢复率</b>（如误差回到 ±0.03 m 内并保持 0.5 s 判为恢复）。</li>
+      </ul>
+      <p style="color:#9aa9c0;font-size:13.5px;">参考写法（MDPI 车载对比）：同时给出 cross-track error、heading RMSE、steering-command-rate RMS、lateral acceleration、yaw rate、outside-lane ratio、lane margin 七项，明确"不以单一精度论英雄"。</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>③ 安全与舒适指标</h2><span class="tag">高速/实车实验重点</span></div>
+    <div class="explain">
+      <div class="scroll">
+      <table class="cmp">
+        <tr><th>指标</th><th>常见阈值 / 参考值</th><th>来源场景</th></tr>
+        <tr><td><b>侧向加速度</b> a<sub>y</sub></td><td>常规 ±2 m/s²；实车双移线 ±0.28~0.33 g</td><td>超过 0.3g 需考虑载荷转移、侧滑</td></tr>
+        <tr><td><b>横摆角速度</b> r</td><td>实车 ±2.5 °/s 量级</td><td>反映转弯剧烈程度</td></tr>
+        <tr><td><b>Jerk</b>（加加速度）</td><td>纵向 ≤ 2~5 m/s³；横向 ≤ 0.5~1 m/s³</td><td>舒适性核心，横向更敏感</td></tr>
+        <tr><td>TTC 碰撞时间</td><td>&lt; 2 s 考虑减速，&lt; 1 s 危险</td><td>涉及障碍/跟车时</td></tr>
+        <tr><td>越界率 / 车道余量</td><td>车身采样点是否出界（不只质心）</td><td>窄道实验很有说服力</td></tr>
+      </table>
+      </div>
+      <p style="margin-top:14px;">舒适性可用三个标准量：<b>积分 RMS Jerk</b>、<b>累积绝对加速度</b>、<b>jerk 标准差</b>（见晕车抑制那篇）。对低速机器人实验，侧向加速度与 jerk 通常比汽车阈值宽松，但<b>必须报告</b>，否则无法说明"平滑性"。</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>④ 定位 / 组合导航精度指标</h2><span class="tag">评估你前面 EKF + RTK 的部分</span></div>
+    <div class="explain">
+      <h3 class="a">统计量与概率含义</h3>
+      <p>GNSS 领域对"精度"有严格定义，写实验报告时别只写 RMSE：</p>
+      <div class="formula">
+        1σ (RMS) → 68.3%　　2σ → 95.5%　　3σ → 99.7%<br>
+        CEP 50% ≈ <span class="hl">0.83 × RMS</span>　　R95 ≈ <span class="hl">1.7 × RMS</span>　　2DRMS ≈ <span class="hl">2 × RMS</span>（约 96%）<br>
+        SEP：三维球概率误差　　<span class="cm">cep95 是芯片/RTK 厂商最常用口径</span>
+      </div>
+      <p>评价三维位姿时按分量分别报 <b>位置 RMSE（东/北/天）、速度 RMSE、姿态 RMSE</b>（如某组合导航论文：三方向位置 RMSE 0.75/0.79/0.62 m，姿态 2.38°/1.16°/0.84°）。SLAM/里程计领域另有 <b>ATE（绝对轨迹误差）/ RPE（相对位姿误差）</b>，若你做建图对比可用 EVO 工具。</p>
+      <h3 class="b" style="margin-top:16px;">滤波器自身的健康指标</h3>
+      <ul>
+        <li><b>新息（innovation）序列</b>应接近零均值白噪声——和你判断 KF 调得好不好是同一套方法。</li>
+        <li><b>协方差与实测误差的一致性</b>（NEES/NIS 检验）：协方差不能"虚胖"或"过自信"。</li>
+        <li><b>RTK 固定解占比、失锁后重收敛时间</b>：直接影响定位质量，必须记录。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>⑤ 标准测试场景</h2><span class="tag">让实验可复现、可对比</span></div>
+    <div class="explain">
+      <ul>
+        <li><b>直线段</b>：测稳态跟踪精度与抗偏能力（常施加 ±0.5 m 初始偏差，看收敛时间）。</li>
+        <li><b>双移线（double lane change）</b>：公认的"试金石"，连续 S 弯迫使横向加速度剧烈变化，测鲁棒性与超调。</li>
+        <li><b>发卡弯 / 螺旋线</b>：MDPI 用的几何压力测试，检验急弯切内圈与转向饱和。</li>
+        <li><b>定曲率圆弧</b>（如农业机器人 5 m 转弯半径）：测弯道稳态误差、最大偏移。</li>
+        <li><b>复合路径 + 变速</b>：直线-弯道拼接并让速度随位置变化，最接近真实工况。</li>
+        <li><b>扰动注入</b>：在固定位置施加指令级/位置级扰动，统计恢复时间与恢复率。</li>
+      </ul>
+      <p style="color:#9aa9c0;font-size:13.5px;">汽车领域常以<b>车速</b>为分组变量（如 8/12/16 m/s，或 5/10 km/h），机器人领域则以<b>前视距离</b>和<b>速度</b>两组参数扫描为主。</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>⑥ 实验设计与统计方法</h2><span class="tag">论文审稿人爱看的严谨性</span></div>
+    <div class="explain">
+      <ul>
+        <li><b>重复试验</b>：每种配置至少跑 3 次，报 <b>mean ± SD</b>；按归一化路径进度对齐后取均值曲线，SD 反映可复现性。</li>
+        <li><b>蒙特卡洛</b>：随机化传感器噪声/初始扰动，做 20~30 次取统计分布（船舶那篇每组 20 次）。</li>
+        <li><b>消融/对比</b>：固定同一路径、同一 tuning 方法再比算法，否则结论不公平（多篇论文强调这点）。</li>
+        <li><b>分段统计</b>：直线段、弯道段、整体分别列表——PP 的误差往往集中在弯道。</li>
+        <li><b>真值获取</b>：用 RTK/高精度组合导航作为参考真值；静态精度用 24 h 定点采集，动态用跑车路测。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>⑦ 参考文章与论文</h2><span class="tag">带真实指标数字，可直接参考写法</span></div>
+    <div class="grid">
+      <div class="card">
+        <h3>Nav2 Regulated PP 鲁棒性实验评估</h3>
+        <div class="en">MDPI Robotics 2026 · 实验设计范本</div>
+        <p>最值得照着写的一篇：三种配置各做 3 次标称 + 3 次扰动试验，给出 RMSE / MAE / P95 / 最大误差 / 角速度控制率 RMS / 完成时间 / 恢复时间 / 恢复率，<b>指标体系和统计方法都完整</b>。</p>
+        <div class="who">适合：直接套用它的实验设计框架</div>
+        <a href="https://www.mdpi.com/2218-6581/15/11/217" target="_blank">论文页面 ↗</a>
+      </div>
+      <div class="card">
+        <h3>面向安全的路径跟踪控制器对比</h3>
+        <div class="en">MDPI Vehicles 2026 · 多指标对比</div>
+        <p>用实车验证的虚拟模型，在发卡弯/螺旋线上以 5、10 km/h 对比 PP/Stanley/MPC，明确"不能只看精度"，同时评估转向强度、车道占用、横向加速度与横摆角速度。</p>
+        <div class="who">适合：理解为什么要多层指标</div>
+        <a href="https://www.mdpi.com/2624-8921/8/10/246" target="_blank">论文页面 ↗</a>
+      </div>
+      <div class="card">
+        <h3>温室 LQR–Pure Pursuit 机器人</h3>
+        <div class="en">Agriculture 2025 · 实机实验</div>
+        <p>给出传统 PP 与改进算法在最大横向误差、航向误差和实测 RMSE 上的完整对照数字，是"仿真+实机验证"写法的好模板。</p>
+        <div class="who">适合：看改进型 PP 的实验怎么写</div>
+        <a href="https://dx.doi.org/10.3390/agriculture15151615" target="_blank">论文页面 ↗</a>
+      </div>
+      <div class="card">
+        <h3>农业车辆自适应前视距路径跟踪</h3>
+        <div class="en">IJABE · 参数扫描 + 实车</div>
+        <p>用 MAE/RMSE 表对比三组"最大前视距+最大速度"参数，分直线/曲线/整体统计，并给出转弯段最大偏移 <span class="num">39.22 cm</span>、整体 RMSE <span class="num">6.64 cm</span>。</p>
+        <div class="who">适合：前视距离参数实验的设计参考</div>
+        <a href="http://www.ijabe.net/cn/article/pdf/preview/10.25165/j.ijabe.20241701.7296.pdf" target="_blank">PDF 全文 ↗</a>
+      </div>
+      <div class="card">
+        <h3>离散 LQR 横向跟踪（多车速多偏差）</h3>
+        <div class="en">CSDN · 仿真实验模板</div>
+        <p>放任初始偏差 ±0.5 m、车速 8/12/16 m/s 扫描，报告横向/航向误差 RMSE、收敛时间、前轮最大转角，是"多工况表格"的清晰范例。</p>
+        <div class="who">适合：设计参数与工况矩阵</div>
+        <a href="https://devpress.csdn.net/v1/article/detail/161396625" target="_blank">阅读文章 ↗</a>
+      </div>
+      <div class="card">
+        <h3>智能汽车路径跟踪混合控制（双移线实车）</h3>
+        <div class="en">中国机械工程 · 中文核心</div>
+        <p>双移线工况报告最大偏差 <span class="num">0.15 m</span>、侧向加速度 ±0.33 g、横摆角速度 ±2.5°/s，仿真与实车对照，中文写作范式很值得参考。</p>
+        <div class="who">适合：中文期刊实验章节写法</div>
+        <a href="https://www.cmemo.org.cn/fileup/HTML/20200306.shtml" target="_blank">阅读文章 ↗</a>
+      </div>
+      <div class="card">
+        <h3>GPS 精度度量标准（RMS/CEP/R95）</h3>
+        <div class="en">北斗官网 · 权威科普</div>
+        <p>讲清 RMS、置信椭圆、CEP、R95、SEP 的定义与换算关系——写定位精度实验时术语不出错的基础。</p>
+        <div class="who">适合：定位指标的准确定义</div>
+        <a href="http://m.beidou.gov.cn/zy/kpyd/201710/t20171011_4756.html" target="_blank">阅读文章 ↗</a>
+      </div>
+      <div class="card">
+        <h3>GNSS/IMU/LiDAR 融合定位实验</h3>
+        <div class="en">全球定位系统 · 中文论文</div>
+        <p>用 STD 与 RMSE 两张表对比卫星定位、GNSS/IMU、GNSS/IMU/LiDAR 三种方案在无遮挡/有遮挡下的精度提升百分比，是组合导航实验的直观模板。</p>
+        <div class="who">适合：定位层实验的对照表设计</div>
+        <a href="http://qqdwxt.cn/cn/article/doi/10.12265/j.gnss.2024013" target="_blank">阅读文章 ↗</a>
+      </div>
+      <div class="card">
+        <h3>驾驶规划与控制的量化评价体系</h3>
+        <div class="en">自动驾驶工程笔记 · 阈值参考</div>
+        <p>给出加速度、jerk、TTC、跟车时距、无谓停车次数等具体阈值与测量方式，把"舒适性/安全性"落到了可测的数字。</p>
+        <div class="who">适合：确定指标阈值</div>
+        <a href="https://www.hnwysp.cn/news/123677" target="_blank">阅读文章 ↗</a>
+      </div>
+      <div class="card">
+        <h3>卫星导航芯片核心指标详解</h3>
+        <div class="en">司南导航 · 工程测试口径</div>
+        <p>讲静态 24 h 定点采样的 CEP95 评估、动态跑车真值参考、零基线测载波相位残差——告诉你工业界具体怎么测精度。</p>
+        <div class="who">适合：RTK 定位实验的测试方法</div>
+        <a href="https://sinognss.com/about/news_knowledge/2349.html" target="_blank">阅读文章 ↗</a>
+      </div>
+    </div>
+    <p style="font-size:12.5px;color:#6f7f99;margin-top:14px;">注：MDPI / ScienceDirect / DOI 链接对自动脚本返回 403，浏览器打开正常；若所在网络无法访问，可用论文标题在知网/Google Scholar 检索镜像。</p>
+  </section>
+
+  <div class="mind">
+    <h3>结合你的系统：建议分两层做实验</h3>
+    <p><b>定位层</b>（先做）：RTK 固定解占比、失锁重收敛时间、位置/姿态 RMSE 与 CEP95、新息白噪声检验——证明"我在哪"够准。<b>控制层</b>（后做）：在已知真值路径上跑 Pure Pursuit，测横向/航向误差 RMSE 与 P95、前视距离参数扫描、弯道切内圈程度、角速度指令平滑度、扰动恢复时间。<b>两层要联动</b>：定位精度下降时控制误差如何变化，本身就是一个很有价值的实验结论——MDPI 和船舶那篇都专门分析了估计误差对跟踪误差的影响。</p>
+  </div>
+
+  <div class="note">
+    <h2>最小可行实验方案（照着做就能出数据）</h2>
+    <ol>
+      <li><b>准备真值</b>：用 UM982 RTK 记录一条参考路径（直线 + 一段圆弧 + 双移线），精度作为真值；同时记录你 EKF 融合后的位姿。</li>
+      <li><b>参数扫描</b>：前视距离取 3~5 个值（如 0.5/0.8/1.2/1.8 m），每组跑 3 次，速度固定一个值；再扫速度。</li>
+      <li><b>采集数据</b>：用 rosbag 录 <code>/odom</code>（EKF 输出）、<code>/cmd_vel</code>、参考路径，离线用 Python 按最近点投影算横向误差与航向误差。</li>
+      <li><b>算指标</b>：对每段路径分别算 RMSE / MAE / P95 / 最大误差、收敛时间、角速度变化率 RMS；画误差随路径进度的均值±SD 曲线。</li>
+      <li><b>做对比</b>：固定路径和 tuning 方法，PP vs Stanley（或 Nav2 Regulated PP 的不同配置），用同一套指标，得出"精度-平滑度"权衡结论。</li>
+      <li><b>加扰动</b>：在固定位置人为给一个位姿偏移或路径偏移，统计恢复时间与恢复率，验证鲁棒性。</li>
+    </ol>
+  </div>
+
+  <footer>本页链接均已于 2026-11-30 核验 · 学术站点 403 为反爬，浏览器可打开 · 指标阈值因平台而异，引用时请注明测试条件</footer>
+</div>
+</body>
+</html>

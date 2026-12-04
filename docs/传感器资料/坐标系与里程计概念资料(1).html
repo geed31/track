@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全局坐标系 · 局部坐标系 · 里程计 · 系统学习资料</title>
+<style>
+  :root{
+    --bg:#0f1420;--bg2:#151c2c;--card:#1b2436;--line:#2c3a54;
+    --text:#e8edf6;--muted:#9aa9c0;
+    --accent:#5eead4;--accent2:#7c9cff;--gold:#fbbf72;--pink:#f472b6;--red:#f87171;--green:#4ade80;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:radial-gradient(1200px 600px at 15% -10%,#1d2b4a 0%,transparent 55%),
+               radial-gradient(1000px 500px at 90% 0%,#16323a 0%,transparent 50%),var(--bg);
+    color:var(--text);line-height:1.7;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px 80px;}
+  header{padding:62px 0 28px;text-align:center;}
+  .kicker{display:inline-block;font-size:13px;letter-spacing:2px;font-weight:600;color:var(--accent);border:1px solid rgba(94,234,212,.35);padding:6px 16px;border-radius:999px;background:rgba(94,234,212,.07);}
+  h1{font-size:clamp(28px,5vw,44px);margin:20px 0 14px;letter-spacing:-1px;}
+  h1 .grad{background:linear-gradient(100deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .sub{color:var(--muted);font-size:16px;max-width:840px;margin:0 auto;}
+  .meta{margin-top:14px;font-size:13px;color:#6f7f99;}
+
+  .callout{background:linear-gradient(135deg,rgba(94,234,212,.10),rgba(124,156,255,.08));border:1px solid rgba(94,234,212,.3);border-radius:16px;padding:22px 26px;margin:28px 0 8px;}
+  .callout h2{font-size:19px;color:var(--accent);margin-bottom:10px;}
+  .callout p{font-size:15px;color:#c8d3e6;}
+  .callout b{color:var(--gold);}
+
+  .why{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.25);border-radius:16px;padding:20px 26px;margin-top:16px;}
+  .why h3{color:var(--red);font-size:17px;margin-bottom:8px;}
+  .why p{font-size:14px;color:#c8d3e6;}
+
+  section{margin-top:46px;}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+  .sec-head h2{font-size:24px;}
+  .sec-head .tag{font-size:13px;color:var(--muted);}
+
+  .explain{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 26px;}
+  .explain h3{font-size:18px;margin-bottom:12px;}
+  .explain h3.a{color:var(--accent);} .explain h3.b{color:var(--accent2);}
+  .explain p{font-size:14.5px;color:#c8d3e6;margin-bottom:12px;}
+  .explain ul{margin-left:20px;font-size:14px;color:#c2cde0;}
+  .explain li{margin-bottom:7px;}
+  .explain b{color:var(--gold);}
+  code{background:rgba(124,156,255,.12);color:var(--accent2);padding:1px 6px;border-radius:4px;font-size:12.5px;font-family:"SF Mono",Consolas,monospace;}
+
+  .formula{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0;font-family:"SF Mono",Consolas,monospace;font-size:13.5px;color:#d6e2f2;line-height:2.1;}
+  .formula .hl{color:var(--gold);}
+  .formula .cm{color:#6f7f99;}
+
+  table.cmp{width:100%;border-collapse:collapse;margin-top:14px;font-size:13.5px;}
+  table.cmp th,table.cmp td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top;}
+  table.cmp th{background:rgba(124,156,255,.12);color:var(--accent2);font-weight:600;}
+  table.cmp td{color:#c8d3e6;}
+  table.cmp b{color:var(--gold);}
+  .scroll{overflow-x:auto;}
+
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+  .card{background:linear-gradient(160deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow);transition:transform .2s,border-color .2s;}
+  .card:hover{transform:translateY(-3px);border-color:#3c5075;}
+  .card h3{font-size:17px;margin-bottom:4px;line-height:1.45;}
+  .card .en{font-size:12px;color:#6f7f99;font-style:italic;margin-bottom:12px;}
+  .card p{font-size:14px;color:#c2cde0;margin-bottom:14px;}
+  .card .who{font-size:12.5px;color:var(--muted);border-left:2px solid var(--accent2);padding-left:10px;margin-bottom:16px;}
+  .card a{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--bg);background:var(--accent);text-decoration:none;padding:8px 15px;border-radius:9px;transition:filter .2s;}
+  .card a:hover{filter:brightness(1.12);}
+  .card a.alt{background:transparent;color:var(--accent);border:1px solid rgba(94,234,212,.4);}
+  .card a + a{margin-left:8px;}
+  .num{color:var(--pink);font-family:"SF Mono",Consolas,monospace;font-size:12.5px;}
+  .badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;margin-left:6px;vertical-align:middle;}
+  .badge.a{background:rgba(94,234,212,.14);color:var(--accent);}
+  .badge.b{background:rgba(124,156,255,.14);color:var(--accent2);}
+  .badge.c{background:rgba(251,191,114,.14);color:var(--gold);}
+  .rec{color:var(--gold);font-size:12px;font-weight:600;}
+
+  .tree{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:20px 22px;font-family:"SF Mono",Consolas,monospace;font-size:14px;line-height:2.2;color:#d6e2f2;margin:14px 0;}
+  .tree .m{color:var(--pink);} .tree .o{color:var(--gold);} .tree .b{color:var(--accent);} .tree .s{color:#6f7f99;} .tree .arw{color:var(--accent2);}
+
+  .mind{background:rgba(251,191,114,.07);border:1px solid rgba(251,191,114,.28);border-radius:16px;padding:20px 26px;margin-top:18px;}
+  .mind h3{color:var(--gold);font-size:17px;margin-bottom:10px;}
+  .mind p{font-size:14px;color:#c8d3e6;}
+
+  .note{margin-top:46px;background:rgba(124,156,255,.07);border:1px solid rgba(124,156,255,.25);border-radius:16px;padding:24px 26px;}
+  .note h2{font-size:19px;margin-bottom:12px;color:var(--accent2);}
+  .note ol{margin-left:20px;font-size:14.5px;color:#c8d3e6;}
+  .note li{margin-bottom:8px;}
+  footer{text-align:center;color:#5f6f88;font-size:12px;margin-top:50px;}
+  @media(max-width:760px){.grid{grid-template-columns:1fr;} table.cmp{font-size:12px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="kicker">COORDINATE FRAMES & ODOMETRY</span>
+    <h1>全局 / 局部坐标系 与 <span class="grad">里程计</span></h1>
+    <p class="sub">这是你整套系统（RTK + IMU 里程计 → EKF → 单线雷达建图 → Pure Pursuit）的"地基语言"。概念一旦清晰，TF 树、定位、融合、控制就都能对上号。本页按<strong>坐标系语义 → TF2 机制 → 里程计原理 → 动手教程</strong>四层整理。</p>
+    <p class="meta">整理于 2026-12-01 · 链接均已核验（失效的已用官方 REP 与可用镜像替换）</p>
+  </header>
+
+  <div class="callout">
+    <h2>一句话先建立全局图景</h2>
+    <p><b>"目标在哪"必须先说清"相对谁"。坐标系就是参照物，位置 (x,y,z) + 姿态 (四元数) 脱离坐标系毫无意义。</b><br>
+    ROS 用一棵 TF 树把三者串起来：<b>map（全局，准但会跳变）→ odom（局部，连续但会漂移）→ base_link（机器人本体）</b>。里程计（odometry）就是负责其中 <b>odom → base_link</b> 那一环——靠"累加自己的运动量"估计机器人从起点走了多远，这叫<b>航迹推算（dead reckoning）</b>。</p>
+  </div>
+
+  <div class="why">
+    <h3>为什么非要拆成 map / odom 两个"世界系"？</h3>
+    <p>这是理解 ROS 定位架构的关键，也是最容易困惑的地方。全局定位（SLAM/RTK/AMCL）知道你的<b>绝对位置</b>，但修正时会突然跳变；里程计（轮子/IMU）位置<b>连续平滑</b>，适合控制，但会累积漂移。于是把两者分开：<b>定位算法只更新 map→odom 这个变换</b>（把机器人"整体搬"到正确位置），<b>而不去碰 odom→base_link</b>（保持局部轨迹连续）。这样全局准确和局部平滑两者兼得——规划器用 map，控制器用 odom。</p>
+  </div>
+
+  <section>
+    <div class="sec-head"><h2>① 三个核心坐标系怎么区分</h2><span class="tag">REP-105 语义</span></div>
+    <div class="explain">
+      <div class="scroll">
+      <table class="cmp">
+        <tr><th>坐标系</th><th>角色</th><th>行为特点</th><th>谁发布</th></tr>
+        <tr><td><b>map</b><br>全局/地图系</td><td>世界固定参考，"上帝视角"</td><td>全局一致、<b>长期无漂移</b>；但重定位/回环时会<b>跳变</b></td><td>SLAM / AMCL / RTK 定位节点</td></tr>
+        <tr><td><b>odom</b><br>局部/里程计系</td><td>机器人"以为"自己走过的路</td><td><b>连续平滑、相邻帧绝不跳变</b>；但误差随里程<b>无界累积</b></td><td>里程计源（轮编码器/IMU/视觉）</td></tr>
+        <tr><td><b>base_link</b><br>机器人本体</td><td>机器人物理中心（两轮轴中心投影）</td><td>随机器人一起动；x 前 / y 左 / z 上（REP-103）</td><td>TF 树叶节点，由上游变换间接定位</td></tr>
+        <tr><td>sensor_link<br>传感器系</td><td>雷达/相机/IMU 安装位置</td><td>相对 base_link <b>固定</b>（静态变换）；注意相机光轴 z 前、x 右、y 下，与本体不同</td><td>URDF / static_transform_publisher</td></tr>
+      </table>
+      </div>
+      <div class="tree">
+<span class="m">map</span> <span class="arw">──→</span> <span class="o">odom</span> <span class="arw">──→</span> <span class="b">base_link</span> <span class="arw">──→</span> <span class="s">laser_link / imu_link / camera_link</span>
+ <span class="s">↑ 定位算法(跳变)</span>   <span class="s">↑ 里程计(连续)</span>      <span class="s">↑ 静态安装</span>
+      </div>
+      <p>还有个 <code>world</code> / <code>base_footprint</code>：world 是比 map 更高层的物理场地绝对系（多机器人统一时用）；base_footprint 是 base_link 在地面上的投影（2D 导航常用）。<b>最终位姿 = (map→odom) ⊕ (odom→base_link)</b>。</p>
+    </div>
+    <div class="mind">
+      <h3>和你已有知识的连接</h3>
+      <p>这套分层就是 EKF 输出的表现形式：<b>EKF 融合 RTK/IMU/轮速后，输出的连续位姿走 odom→base_link，全局修正走 map→odom</b>。你之前学的五方程在估"机器人在 odom 里的连续状态"，而 map→odom 是定位层额外给的全局校正。理解这点，ROS 里 `robot_localization` 为什么要两个 tf 帧就通了。</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>② 里程计到底是什么 / 为什么会漂移</h2><span class="tag">航迹推算 dead reckoning</span></div>
+    <div class="explain">
+      <h3 class="a">定义与本质</h3>
+      <p>里程计（odometry）通过对<b>增量运动测量值不断积分</b>来估计位姿：从已知起点出发，每次测量给出一个小相对运动 ΔT，当前位姿 = 所有增量的复合。它的决定性特征就是——<b>漂移（drift）</b>：每个增量都带小误差，串联相乘后无界累积。所以里程计永远无法单独产生全局一致的地图，这正是一致性 SLAM 要用回环检测 + 全局优化的原因。</p>
+      <div class="formula">
+<span class="cm"># 差速底盘：由轮速推算位姿（就是你说的轮式里程计）</span>
+v = (v_r + v_l) / 2        <span class="cm"># 线速度</span>
+ω = (v_r - v_l) / L        <span class="cm"># 角速度，L 为轮距</span>
+Δx = v·Δt·cos(θ),  Δy = v·Δt·sin(θ),  Δθ = ω·Δt
+<span class="hl">不断积分 Δx/Δy/Δθ → 得到 (x, y, θ) 的里程计估计</span>
+      </div>
+      <h3 class="b">主要类型与误差来源</h3>
+      <ul>
+        <li><b>轮式里程计</b>：编码器数圈数 → 运动学模型。简单、高频、始终可用，但怕<b>轮胎打滑</b>、地面不平、轮径/轮距标定误差。</li>
+        <li><b>惯性里程计</b>：IMU 加速度积分两次得位移、角速度积分一次得角度。频率极高，但<b>零偏会被二次积分放大</b>，单独用很快飘。</li>
+        <li><b>视觉 / 激光里程计</b>：VO 用图像特征，LiDAR 用点云配准（ICP/NDT）。对打滑免疫，但算力高、受环境纹理/结构影响。</li>
+        <li><b>对抗漂移的通用手段</b>：EKF/因子图做多源融合（轮速 + IMU 互补）、SLAM 回环、GPS/地标等绝对观测校正。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>③ TF2 机制：坐标系是怎么"连"起来的</h2><span class="tag">frame / transform / buffer / listener</span></div>
+    <div class="explain">
+      <ul>
+        <li><b>四个概念</b>：frame（带语义的坐标节点）、transform（平移+旋转+时间戳）、buffer（本地缓存变换）、listener/broadcaster（查询/发布）。</li>
+        <li><b>树形结构，单父原则</b>：每个子节点只能有一个父节点，绝不允许闭环——这样任意两系之间路径唯一。同一个 frame 被两个节点发布会导致跳变/抽搐。</li>
+        <li><b>静态 vs 动态</b>：传感器安装位姿是静态变换（<code>/tf_static</code>）；机器人位姿是动态变换（<code>/tf</code>，10–100Hz）。TF 不是普通 topic 那么简单，它带时间戳并自动插值。</li>
+        <li><b>调试命令</b>：<code>ros2 run tf2_tools view_frames</code> 看树、<code>tf2_echo map base_link</code> 看两系变换、<code>tf2_monitor</code> 查所有帧。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>④ 系统学习资料</h2><span class="tag">按阅读顺序</span></div>
+
+    <div class="explain" style="margin-bottom:16px;">
+      <h3 class="a">A · 概念入门（先读这两篇建立直觉）</h3>
+      <ul>
+        <li><b>古月居 · 机器人还没写代码？先把这 6 个坐标系搞清楚</b>——用"水瓶在不同坐标系下数字不同"讲清为什么需要坐标系，逐个介绍 map/odom/base_link/传感器系。<span class="rec">最适合零基础起步</span></li>
+        <li><b>DAMO 开发者 · World / Map / Odom 三大坐标系详解 + 通俗示例</b>——用"办公楼巡逻机器人"生活化例子讲三者的层级关系，直观。</li>
+      </ul>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>机器人还没开始写代码？先把这6个坐标系搞清楚 <span class="badge a">入门首选</span></h3>
+        <div class="en">古月居 · 6 个常见坐标系</div>
+        <p>从"识别出水瓶却抓不到"的真实问题切入，逐个讲清地图系、里程计系、本体系、传感器系的作用与区别。</p>
+        <div class="who">适合：完全不清楚坐标系是什么、为什么同一个目标有不同坐标的人</div>
+        <a href="http://dev.guyuehome.com/detail?id=2097945701288800258" target="_blank">阅读原文 ↗</a>
+      </div>
+      <div class="card">
+        <h3>机器人外部三大坐标系：World / Map / Odom 详解 <span class="badge a">通俗示例</span></h3>
+        <div class="en">DAMO 开发者矩阵</div>
+        <p>逐条列出三大坐标系的定义、属性、作用，配"办公楼巡逻机器人"例子和 ROS 标准变换链，讲清三者关系。</p>
+        <div class="who">适合：想通过一个贯穿例子把层级关系一次搞懂</div>
+        <a href="https://damodev.csdn.net/6aa3cf25caa31c02abbefe6f.html" target="_blank">阅读原文 ↗</a>
+      </div>
+      <div class="card">
+        <h3>map、odom、baselink 关联与差异 <span class="badge b">分工原理</span></h3>
+        <div class="en">CSDN · wangpeirong</div>
+        <p>用"为什么这样分工"解释：里程计高频连续但漂移、SLAM 全局准但慢且跳变，两者如何各取所长，附坐标数值例子。</p>
+        <div class="who">适合：已经知道名字，想理解"为什么非要这么设计"</div>
+        <a href="https://wangpeirong.blog.csdn.net/article/details/151263568" target="_blank">阅读原文 ↗</a>
+      </div>
+      <div class="card">
+        <h3>Odometry 里程计 · 概念词条 <span class="badge b">定义清晰</span></h3>
+        <div class="en">Robotics Glossary / cv-learn</div>
+        <p>权威定义 + 各类里程计（轮式/惯性/视觉/激光）对比，讲透"漂移是定义性特征"以及为何必须配绝对观测。</p>
+        <div class="who">适合：想把"里程计"这个术语本身定义搞准确</div>
+        <a href="https://www.cv-learn.com/visual-slam-roadmap/zh/level-02-getting-familiar/odometry" target="_blank">cv-learn ↗</a>
+        <a href="https://robotics.growbotics.ai/zh-Hant/glossary/terms/odometry" target="_blank">术语词条 ↗</a>
+      </div>
+      <div class="card">
+        <h3>REP-105 / REP-103 官方标准 <span class="badge c">权威原文</span></h3>
+        <div class="en">ROS.org 官方</div>
+        <p>REP-105 规定 base_link/odom/map 的命名与语义契约；REP-103 规定 x 前 y 左 z 上、右手系、SI 单位。术语不出错的最终依据。</p>
+        <div class="who">适合：写论文/文档要引用标准，或想读到一手定义</div>
+        <a href="https://ros.org/reps/rep-0105.html" target="_blank">REP-105 ↗</a>
+        <a href="https://ros.org/reps/rep-0103.html" target="_blank">REP-103 ↗</a>
+      </div>
+      <div class="card">
+        <h3>REP-105 严谨介绍 / 鱼香 ROS 建图前准备 <span class="badge b">标准解读</span></h3>
+        <div class="en">中文解读 + 实战教程</div>
+        <p>中文逐条解读 REP-103/105 的原文要点；鱼香 ROS 教程把 REP-105 放到建图流程里讲，衔接实战。</p>
+        <div class="who">适合：读官方英文吃力，想要中文逐条对照</div>
+        <a href="https://ros.ncnynl.com/cn/nav2/setup_guides/transformation/setup_transforms.html" target="_blank">Nav2 变换设置 ↗</a>
+        <a href="https://fishros.com/d2lros2/#/humble/chapt6/get_started/1.%E5%BB%BA%E5%9B%BE%E5%89%8D%E5%87%86%E5%A4%87" target="_blank">鱼香教程 ↗</a>
+      </div>
+      <div class="card">
+        <h3>TF2 坐标系树原理：frame/transform/buffer/listener 一次讲透 <span class="badge a">机制深入</span></h3>
+        <div class="en">古月居</div>
+        <p>把 TF2 四个核心概念拆开讲透，落在 REP-105 语义与树形单父原则，还给出三层小树广播/监听完整链路和典型故障。</p>
+        <div class="who">适合：概念有了，想真正搞懂 TF2 内部机制与报错根源</div>
+        <a href="http://dev.guyuehome.com/detail?id=2124157809609175041" target="_blank">阅读原文 ↗</a>
+      </div>
+      <div class="card">
+        <h3>ROS2 TF 坐标变换树 · 从原理到开发与调试 <span class="badge b">落地调试</span></h3>
+        <div class="en">地瓜机器人开发者社区</div>
+        <p>详述 REP-105 链、/tf 与 /tf_static 区别、静态/动态广播器写法，含常见踩坑（frame_id 混用、双父节点等）。</p>
+        <div class="who">适合：要在自己的 ROS2 机器人上真正落地并调试</div>
+        <a href="https://d-robotics.csdn.net/6af55c0140858c2d881a6fff.html" target="_blank">阅读原文 ↗</a>
+      </div>
+      <div class="card">
+        <h3>tf2 官方教程（中文镜像）+ DataWhale 实战 <span class="badge c">动手教程</span></h3>
+        <div class="en">ROS 官方 / DataWhale</div>
+        <p>官方教程含静态广播器、广播器、监听器、时间旅行、调试 tf2 等完整 C++/Python 系列；DataWhale 有可运行的最小示例。</p>
+        <div class="who">适合：边写代码边学，把坐标系真正跑起来</div>
+        <a href="https://docs.ifdog.com/robotics/04-programming/tf2-main" target="_blank">tf2 教程 ↗</a>
+        <a href="https://datawhalechina.github.io/dive-into-embodied-ai/docs/foundations/robotics-and-ros2/tf2" target="_blank">DataWhale ↗</a>
+      </div>
+      <div class="card">
+        <h3>轮式里程计标定 · 从原理到实践 <span class="badge b">里程计原理</span></h3>
+        <div class="en">地瓜机器人开发者社区</div>
+        <p>推导差速模型 v/ω 与积分公式，系统分析轮距、轮径、打滑等误差来源，给出标定实战方案——正好对应你的底盘里程计。</p>
+        <div class="who">适合：想搞清里程计数值怎么算、误差从哪来、如何标定</div>
+        <a href="https://d-robotics.csdn.net/6af5586540858c2d881a66c6.html" target="_blank">阅读原文 ↗</a>
+      </div>
+      <div class="card">
+        <h3>轮速里程计 + IMU 融合滤波（EKF） <span class="badge c">衔接你的系统</span></h3>
+        <div class="en">21IC 电子网</div>
+        <p>讲 IMU 积分漂移、轮速与 IMU 的互补性、EKF 预测+更新两阶段如何抑制漂移——直接复用你已学的五方程。</p>
+        <div class="who">适合：理解里程计如何进 EKF、为什么融合能抗漂移</div>
+        <a href="https://www.21ic.com/article/1008619.html" target="_blank">阅读原文 ↗</a>
+      </div>
+      <div class="card">
+        <h3>机器人定位传感器全解析 + Seeed TF2 教程 <span class="badge b">拓展</span></h3>
+        <div class="en">CSDN / Seeed ROS2 Academy</div>
+        <p>前者串起编码器→IMU→激光雷达→融合的完整定位图景；后者用"眼睛看苹果、大脑指挥手"的比喻讲 TF2，适合入门。</p>
+        <div class="who">适合：想看传感器全景与一个生动的 TF2 比喻</div>
+        <a href="https://www.csdn.net/detail/webblog_96970136/88302" target="_blank">传感器解析 ↗</a>
+        <a href="https://github.com/Seeed-Projects/AI_Robotics_Academy" target="_blank">Seeed 教程 ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="note">
+    <h2>给你的落地顺序建议</h2>
+    <ol>
+      <li><b>先建立"参照物"直觉</b>：读古月居 6 坐标系 + DAMO 三坐标系，脑中能回答"这个 (x,y) 是相对谁的"。</li>
+      <li><b>再吃透分工设计</b>：读 wangpeirong + REP-105，理解 map→odom（跳变、全局准）与 odom→base_link（连续、会漂移）为什么必须分开。</li>
+      <li><b>然后动手看 TF 树</b>：在你的 ROS 里跑 <code>view_frames</code> 和 <code>tf2_echo</code>，亲眼看到这棵树，比读十篇文章都直观。</li>
+      <li><b>最后接回你的系统</b>：轮速/IMU 里程计 → odom→base_link；RTK 定位 → map→odom 修正；Pure Pursuit 订阅 map 位姿跟踪全局路径。坐标系清晰后，前面所有内容才真正咬合。</li>
+    </ol>
+  </div>
+
+  <footer>本页链接均于 2026-12-01 核验 · 失效的 tpcf/dhexx 镜像已替换为官方 REP 与可用教程 · 与前面的五方程、时间同步、RTK、Pure Pursuit 系列一脉相承</footer>
+</div>
+</body>
+</html>

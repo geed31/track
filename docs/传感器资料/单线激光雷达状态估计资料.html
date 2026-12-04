@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>dToF 单线激光雷达 · 状态估计学习资料（ROS 场景）</title>
+<style>
+  :root {
+    --bg:#0f1420; --bg2:#151c2c; --card:#1b2436; --line:#2c3a54;
+    --text:#e8edf6; --muted:#9aa9c0;
+    --accent:#5eead4; --accent2:#7c9cff; --gold:#fbbf72; --pink:#f472b6; --red:#f87171;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:radial-gradient(1200px 600px at 15% -10%,#1d2b4a 0%,transparent 55%),
+               radial-gradient(1000px 500px at 90% 0%,#16323a 0%,transparent 50%),var(--bg);
+    color:var(--text);line-height:1.7;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px 80px;}
+  header{padding:62px 0 28px;text-align:center;}
+  .kicker{display:inline-block;font-size:13px;letter-spacing:2px;font-weight:600;color:var(--accent);border:1px solid rgba(94,234,212,.35);padding:6px 16px;border-radius:999px;background:rgba(94,234,212,.07);}
+  h1{font-size:clamp(28px,5vw,46px);margin:20px 0 14px;letter-spacing:-1px;}
+  h1 .grad{background:linear-gradient(100deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .sub{color:var(--muted);font-size:16px;max-width:780px;margin:0 auto;}
+  .meta{margin-top:14px;font-size:13px;color:#6f7f99;}
+
+  .warn{background:linear-gradient(135deg,rgba(248,113,113,.12),rgba(251,191,114,.08));border:1px solid rgba(248,113,113,.35);border-radius:16px;padding:22px 26px;margin:28px 0 8px;}
+  .warn h2{font-size:19px;color:var(--red);margin-bottom:10px;}
+  .warn p{font-size:15px;color:#d6dce8;}
+  .warn b{color:var(--gold);}
+  table.cmp{width:100%;border-collapse:collapse;margin-top:14px;font-size:13.5px;}
+  table.cmp th,table.cmp td{border:1px solid var(--line);padding:9px 12px;text-align:left;}
+  table.cmp th{background:rgba(124,156,255,.12);color:var(--accent2);font-weight:600;}
+  table.cmp td{color:#c8d3e6;}
+
+  .fork{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px;}
+  .fork .branch{border-radius:16px;padding:22px;border:1px solid var(--line);}
+  .fork .a{background:linear-gradient(160deg,rgba(94,234,212,.10),var(--card));border-color:rgba(94,234,212,.35);}
+  .fork .b{background:linear-gradient(160deg,rgba(244,114,182,.10),var(--card));border-color:rgba(244,114,182,.35);}
+  .fork h3{font-size:17px;margin-bottom:8px;}
+  .fork .a h3{color:var(--accent);} .fork .b h3{color:var(--pink);}
+  .fork p{font-size:13.5px;color:#c2cde0;}
+
+  section{margin-top:46px;}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--line);}
+  .sec-head h2{font-size:24px;}
+  .sec-head .tag{font-size:13px;color:var(--muted);}
+  .badge{font-size:11px;padding:2px 9px;border-radius:6px;font-weight:600;margin-left:6px;vertical-align:middle;}
+  .b-free{background:rgba(94,234,212,.14);color:var(--accent);}
+  .b-code{background:rgba(244,114,182,.14);color:var(--pink);}
+  .b-cn{background:rgba(124,156,255,.14);color:var(--accent2);}
+  .b-doc{background:rgba(251,191,114,.14);color:var(--gold);}
+
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+  .card{background:linear-gradient(160deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow);transition:transform .2s,border-color .2s;}
+  .card:hover{transform:translateY(-3px);border-color:#3c5075;}
+  .card h3{font-size:17px;margin-bottom:4px;line-height:1.45;}
+  .card .en{font-size:12px;color:#6f7f99;font-style:italic;margin-bottom:12px;}
+  .card p{font-size:14px;color:#c2cde0;margin-bottom:14px;}
+  .card .who{font-size:12.5px;color:var(--muted);border-left:2px solid var(--accent2);padding-left:10px;margin-bottom:16px;}
+  .card a{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--bg);background:var(--accent);text-decoration:none;padding:8px 15px;border-radius:9px;transition:filter .2s;}
+  .card a:hover{filter:brightness(1.12);}
+  .card a.alt{background:transparent;color:var(--accent);border:1px solid rgba(94,234,212,.4);}
+  .card a + a{margin-left:8px;}
+  code{background:rgba(124,156,255,.12);color:var(--accent2);padding:1px 6px;border-radius:4px;font-size:12.5px;font-family:"SF Mono",Consolas,monospace;}
+
+  .formula{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 26px;margin-top:16px;}
+  .formula h3{font-size:16px;color:var(--gold);margin-bottom:12px;}
+  .formula pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;color:#d6e2f2;font-family:"SF Mono",Consolas,monospace;font-size:13px;line-height:1.8;}
+  .formula .cmt{color:#7c8ba3;}
+
+  .note{margin-top:46px;background:rgba(124,156,255,.07);border:1px solid rgba(124,156,255,.25);border-radius:16px;padding:24px 26px;}
+  .note h2{font-size:19px;margin-bottom:12px;color:var(--accent2);}
+  .note ol{margin-left:20px;font-size:14.5px;color:#c8d3e6;}
+  .note li{margin-bottom:8px;}
+  footer{text-align:center;color:#5f6f88;font-size:12px;margin-top:50px;}
+  @media(max-width:760px){.grid,.fork{grid-template-columns:1fr;} table.cmp{font-size:12px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="kicker">dToF 2D LiDAR · ROS · STATE ESTIMATION</span>
+    <h1>dToF 单线激光雷达 <span class="grad">→ 状态估计</span>（ROS 场景）</h1>
+    <p class="sub">按你的实际硬件重新整理：<b>直接飞行时间测距 + 旋转扫描 → LaserScan</b>。下面分「估计机器人自身位姿」与「跟踪外部目标」两条线，都结合 ROS 落地。</p>
+    <p class="meta">整理于 2026-11-30 · 链接均已核验可访问</p>
+  </header>
+
+  <div class="warn">
+    <h2>重要更正：单线激光雷达 ≠ 毫米波雷达</h2>
+    <p>我上一版按毫米波雷达讲的（ρ、φ、<b>径向速度 ṙ</b>）不适用于你的硬件。dToF 单线雷达<b>没有多普勒测速</b>，它只输出每个角度上的距离，一帧是一圈 2D 点（<code>sensor_msgs/LaserScan</code>）。所以：</p>
+    <table class="cmp">
+      <tr><th>维度</th><th>毫米波雷达（上一版）</th><th>你的 dToF 单线雷达（本版）</th></tr>
+      <tr><td>单帧输出</td><td>目标级 [ρ, φ, ṙ]（含速度）</td><td>一圈距离点 (θᵢ, rᵢ)，无速度</td></tr>
+      <tr><td>坐标</td><td>极坐标，需转笛卡尔</td><td>极坐标，转 2D 笛卡尔 (x,y)</td></tr>
+      <tr><td>数据重力</td><td>稀疏目标点</td><td>密集轮廓点，需先聚类</td></tr>
+      <tr><td>状态估计主线</td><td>EKF 跟踪目标运动</td><td>① 自身定位（AMCL / EKF-SLAM / Cartographer）<br>② 目标跟踪（聚类 + KF）</td></tr>
+    </table>
+  </div>
+
+  <div class="fork">
+    <div class="branch a">
+      <h3>方向 A · 估计机器人自身位姿 (x, y, θ)</h3>
+      <p>你有底盘 + 里程计，这是最主线、最成熟的应用。已知地图里定位 → <b>AMCL</b>（粒子滤波）；未知环境建图 → <b>Cartographer / GMapping</b>；想用你刚学的 EKF 做里程计+IMU+雷达融合 → <b>robot_localization / robot_pose_ekf</b>；想从零理解带地标观测的 EKF → <b>EKF-SLAM / landmark localization</b>（这里雷达观测模型就是 range-bearing，正好复用五方程）。</p>
+    </div>
+    <div class="branch b">
+      <h3>方向 B · 估计外部目标 / 障碍物状态</h3>
+      <p>用雷达点迹跟踪运动物体（行人、车辆）。流程固定：<b>Scan→笛卡尔 → DBSCAN 聚类 → 质心 → 数据关联 → KF/LMB 跟踪 → 输出 (x,y,vx,vy) + ID</b>。卡尔曼滤波在这里扮演「给每个目标维护匀速状态、平滑速度、关联跨帧」的角色，正好接上你学的五方程。</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="sec-head"><h2>① 先搞懂你的传感器</h2><span class="tag">dToF 原理 + LaserScan 数据格式</span></div>
+    <div class="grid">
+      <div class="card">
+        <h3>从测距公式到 SLAM：激光雷达原理详解<span class="badge b-free">免费</span><span class="badge b-cn">中文</span></h3>
+        <div class="en">地瓜机器人开发者社区 · dToF / iToF / FMCW 对比</div>
+        <p>讲清 dToF 原理（d = c·Δt/2，1cm 精度需 ~66ps 时间分辨率）、iToF 的 2π 模糊、以及为什么车规和机器人量产以 dToF 为主。还讲了反射强度、单线旋转扫描如何生成一圈点云。</p>
+        <div class="who">适合：确认你的传感器输出语义与误差来源</div>
+        <a href="https://d-robotics.csdn.net/6af55d8de5f4ca4eff906651.html" target="_blank">阅读原文 ↗</a>
+      </div>
+      <div class="card">
+        <h3>ROS2 激光雷达建图实战：从单线到多线<span class="badge b-free">免费</span><span class="badge b-cn">中文</span></h3>
+        <div class="en">地瓜机器人 · LaserScan vs PointCloud2</div>
+        <p>明确单线雷达发布 <code>sensor_msgs/LaserScan</code>（角度范围+每角度距离），多线发布 PointCloud2；讲 SLAM 三段式链路（前端扫描匹配 ICP/NDT → 后端优化 → 回环检测），以及 2D 建图选型。</p>
+        <div class="who">适合：理解你的数据在 ROS 里是什么、往哪送</div>
+        <a href="https://d-robotics.csdn.net/6af527ebe5f4ca4eff8ffbbb.html" target="_blank">阅读原文 ↗</a>
+      </div>
+      <div class="card">
+        <h3>dToF 单线雷达用户手册（以 MS200p 为例）<span class="badge b-doc">规格参考</span></h3>
+        <div class="en">奥锐达 · dToF 测距、极坐标系、点云协议</div>
+        <p>典型 dToF 单线雷达的规格与数据协议参考：d = ct/2、SPAD 接收、旋转扫描得点云、极坐标系定义、测距范围与精度（如 12m@90% 反射率）。你手里若有具体型号，对照它的手册看坐标系和协议定义。</p>
+        <div class="who">适合：查接线、坐标系、点云数据格式时</div>
+        <p style="font-size:12.5px;color:#9aa9c0;border:1px dashed #2c3a54;padding:8px 10px;border-radius:8px;">原厂 PDF 链接当前访问不稳定，建议直接去你的雷达型号官网/售后索取对应手册——重点看「坐标系定义」与「点云数据协议」两节。</p>
+      </div>
+      <div class="card">
+        <h3>dToF 到深度图：分清 range 与坐标语义<span class="badge b-free">免费</span><span class="badge b-cn">中文</span></h3>
+        <div class="en">lsqyRobot · 测量原理 / 输出布局 / 数值语义</div>
+        <p>提醒一个常被忽略的点：SDK 输出的未必是原始斜距，可能已做转换；dToF 还受反射率、环境光、多径影响。做状态估计前必须确认「每个测量对应哪条光线、数值是什么语义」。</p>
+        <div class="who">适合：处理点云反投影、坐标系定义时</div>
+        <a href="https://lsqyrobot.com/2026/09/05/dtof_range_to_depth_fov_crop_notes" target="_blank">阅读原文 ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>方向 A · 机器人自身定位</h2><span class="tag">你的主线：底盘里程计 + 单线雷达</span></div>
+    <div class="grid">
+      <div class="card">
+        <h3>ROS 机器人 SLAM 与导航实战<span class="badge b-free">免费</span><span class="badge b-cn">中文</span></h3>
+        <div class="en">地瓜机器人 · Cartographer / GMapping / AMCL / move_base</div>
+        <p>完整的 ROS 落地链路：建图（Cartographer 需要较准初值；GMapping 强依赖里程计）→ 导航栈（AMCL 在已知地图里定位、代价地图、move_base）。还强调标定：先固定机器人录静止 /scan 和 /odom，确认点云重合、里程计不飘。</p>
+        <div class="who">适合：想在 ROS 里把建图+定位+导航整套跑起来</div>
+        <a href="https://d-robotics.csdn.net/6af54610e5f4ca4eff90273c.html" target="_blank">阅读原文 ↗</a>
+      </div>
+      <div class="card">
+        <h3>AMCL 官方文档<span class="badge b-doc">ROS Wiki</span></h3>
+        <div class="en">wiki.ros.org/amcl · 自适应蒙特卡洛定位</div>
+        <p>已知地图上做 2D 定位的标准方案：粒子滤波，每个粒子携带一个位姿假设，用雷达 scan 与地图匹配给粒子加权。全局定位（初值未知）时高斯滤波会失败，粒子滤波才能处理多假设。</p>
+        <div class="who">适合：理解「为什么定位用粒子滤波而非 EKF」</div>
+        <a href="https://wiki.ros.org/amcl" target="_blank">打开文档 ↗</a>
+      </div>
+      <div class="card">
+        <h3>多传感器融合 SLAM：雷达 + IMU + 里程计<span class="badge b-free">免费</span><span class="badge b-cn">中文</span></h3>
+        <div class="en">乐奇 Rokid 社区 · robot_pose_ekf / IMU 标定 / 外参</div>
+        <p>实操性很强：IMU 内参标定（静止数据+imu_utils）、lidar-IMU 外参标定、用 <code>robot_pose_ekf</code> 融合 /odom 和 /imu/data 输出融合位姿（freq 设 50Hz、sensor_timeout 0.1s）。是把 EKF 真正用在「自身状态估计」上的范例。</p>
+        <div class="who">适合：想用 EKF 融合里程计+IMU 提升定位</div>
+        <a href="https://openrokid.csdn.net/6acf31703d0de04db9d336df.html" target="_blank">阅读原文 ↗</a>
+      </div>
+      <div class="card">
+        <h3>robot_localization 官方文档<span class="badge b-doc">ROS Wiki</span></h3>
+        <div class="en">wiki.ros.org/robot_localization · 多传感器 EKF/UKF 融合</div>
+        <p>ROS 里做状态估计最通用的包：可融合 IMU、轮速里程计、GPS、视觉里程计等，配置 15 维或 12 维状态，输出平滑的 map→odom 变换。比 robot_pose_ekf 更现代、可配置性更强。</p>
+        <div class="who">适合：搭一个正式的多传感器融合定位框架</div>
+        <a href="https://wiki.ros.org/robot_localization" target="_blank">打开文档 ↗</a>
+      </div>
+      <div class="card">
+        <h3>EKF 融合多传感器实现移动机器人精确定位<span class="badge b-free">免费</span><span class="badge b-cn">中文</span></h3>
+        <div class="en">AI 智能范式网 · 差速模型 + 地标 range-bearing + Matlab</div>
+        <p>和你学的五方程衔接最直接：状态 [x,y,θ,v,ω]，里程计作控制输入，激光测距仪提供地标的 [range, bearing] 观测，给出非线性观测方程与雅可比 H 的完整推导，附 Matlab 仿真。</p>
+        <div class="who">适合：想亲手推导「雷达观测如何进 EKF」</div>
+        <a href="https://intelliparadigm.com/article/weixin_30074763/2195306" target="_blank">阅读原文 ↗</a>
+      </div>
+      <div class="card">
+        <h3>Landmark Localization 交互课程<span class="badge b-free">免费</span></h3>
+        <div class="en">control.education · EKF 定位 + 几何精度 + 粒子滤波</div>
+        <p>优质英文交互课：用 range-bearing 观测定位，讲 h(x) 与雅可比、信息矩阵 ∑HᵀR⁻¹H 如何决定精度（地标几何越好、椭圆越小），并对比全局定位为何要用粒子滤波。</p>
+        <div class="who">适合：想从几何直觉上理解「为什么多个地标才定得准」</div>
+        <a href="https://control.education/lessons/landmark-localization" target="_blank">打开课程 ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>方向 B · 外部目标 / 障碍物跟踪</h2><span class="tag">聚类 → 关联 → KF 跟踪</span></div>
+    <div class="formula">
+      <h3>单线雷达目标跟踪的标准流水线（KF 用在最后一步）</h3>
+      <pre><span class="cmt"># 1) Scan(θᵢ, rᵢ) → 2D 笛卡尔点</span>
+x = r·cos(θ),  y = r·sin(θ)
+
+<span class="cmt"># 2) DBSCAN 聚类 → 每个目标的质心 z_k = [x, y]ᵀ</span>
+<span class="cmt"># 3) 数据关联：最近邻 / 马氏距离门控，把 z_k 分给已有航迹</span>
+<span class="cmt"># 4) 每个目标一个匀速 KF（这正是你学的五方程）</span>
+状态 x = [px, py, vx, vy]ᵀ,  F = [1 0 Δt 0; 0 1 0 Δt; 0 0 1 0; 0 0 0 1]
+预测:  x⁻ = F x,   P⁻ = F P Fᵀ + Q
+更新:  K = P⁻Hᵀ(HP⁻Hᵀ+R)⁻¹,  x⁺ = x⁻ + K(z - Hx⁻),  P⁺ = (I-KH)P⁻
+<span class="cmt"># 注意：这里 H 是常数（观测就是位置），是线性 KF，比雷达 EKF 更简单！</span></pre>
+    </div>
+    <div class="grid" style="margin-top:16px;">
+      <div class="card">
+        <h3>移动障碍物检测：从点云到目标跟踪<span class="badge b-free">免费</span><span class="badge b-cn">中文</span></h3>
+        <div class="en">灵智实验室 · DBSCAN + 最近邻关联 + 速度估计 + ROS2</div>
+        <p>极其对口的工程实战：极坐标转直角 → DBSCAN 聚类（ε 取相邻点间距 1~3 倍，MinPts≈3）→ 最近邻数据关联 + 生命周期管理 → 三种速度估计（窗口差分 / 低通 / KF）。还讲双线程架构（高频扫描 + 低频跟踪）避免时间戳抖动。</p>
+        <div class="who">适合：想搭一个能跑的单线雷达动态障碍物跟踪</div>
+        <a href="https://blog.csdn.net/lingzhishiyanshi/article/details/159395917" target="_blank">阅读原文 ↗</a>
+      </div>
+      <div class="card">
+        <h3>Lidar Objects Tracker（ROS2 开源包）<span class="badge b-code">开源代码</span></h3>
+        <div class="en">GitHub · 2D LiDAR → DBSCAN → LMB 跟踪 → RViz</div>
+        <p>完整可运行的 ROS2 包：Scan→点云→TF→静态背景剔除→DBSCAN→质心→LMB（Labelled Multi-Bernoulli）跟踪，内部每个目标一个匀速卡尔曼滤波 [x,y,vx,vy]，含马氏距离门控、存在概率、轨迹合并。可直接作为工程骨架。</p>
+        <div class="who">适合：想找一份结构完整、参数齐全的参考实现</div>
+        <a href="https://github.com/EnjoyRobotics/lidar_objects_tracker" target="_blank">GitHub 仓库 ↗</a>
+      </div>
+      <div class="card">
+        <h3>基于 EKF 的二维 SLAM：实现与调试技巧<span class="badge b-free">免费</span><span class="badge b-cn">中文</span></h3>
+        <div class="en">AI 智能范式网 · EKF-SLAM + 数据关联</div>
+        <p>讲 EKF-SLAM 全流程（运动模型→预测→观测→更新→数据关联），给出 Q/R/P₀ 参数设置经验（Q/R 过大滞后、过小发散），最近邻数据关联的代码框架。是把滤波和建图结合的经典实践。</p>
+        <div class="who">适合：想理解 SLAM 里 EKF 与数据关联如何配合</div>
+        <a href="https://intelliparadigm.com/article/weixin_29051193/2229114" target="_blank">阅读原文 ↗</a>
+      </div>
+      <div class="card">
+        <h3>kalmanfilter.net（你已读过）<span class="badge b-free">免费</span><span class="badge b-cn">中文</span></h3>
+        <div class="en">复习对照 · 五方程的标准形式</div>
+        <p>目标跟踪里的匀速 KF 就是你学的那五个方程原样使用——H 是常数矩阵（观测=位置），比之前毫米波雷达的非线性 Hj 简单。可以把雷达跟踪目标的例子当成线性 KF 的直接应用来对照。</p>
+        <div class="who">适合：把已学知识映射到新场景</div>
+        <a href="https://www.kalmanfilter.net/CN/default_cn.aspx" target="_blank">打开教程 ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="note">
+    <h2>📌 给你的落地建议（结合你的 ROS + 底盘 + 单线雷达）</h2>
+    <ol>
+      <li><b>先做数据可信度检查</b>：机器人静止时录一段 /scan 和 /odom，在 Rviz 里看点云是否重合、里程计是否漂移。数据不可信时任何估计算法都白搭。</li>
+      <li><b>先走通成熟链路，再碰公式</b>：用 Cartographer/GMapping 建图 + AMCL 定位，这是单线雷达最稳的主线。跑通后再用 <code>robot_localization</code> 把里程计和 IMU 用 EKF 融进去。</li>
+      <li><b>想亲手用五方程</b>：从「方向 A」的 landmark localization 入手——雷达测地标的 [range, bearing]，h(x) 非线性、Hj 是雅可比，正好复用你刚学的框架，还能看到「多个地标几何如何决定定位精度」。</li>
+      <li><b>想跟踪障碍物</b>：走 DBSCAN → 质心 → 最近邻关联 → 匀速 KF 这条线。注意这里观测是笛卡尔位置，H 是常数，属于线性 KF，比雷达 EKF 简单。参考 lidar_objects_tracker 的成品结构。</li>
+      <li><b>两个方向共用同一个内核</b>：无论估计自身还是目标，都是「运动模型预测 + 观测更新」的贝叶斯递推。你学的五个方程是通用骨架，变的只是状态定义、F 和 H 怎么取。</li>
+    </ol>
+  </div>
+
+  <footer>本页链接已于 2026-11-30 核验（原厂手册 PDF 除外，已标注）· 单线雷达 ≠ 毫米波雷达，本版按你的 dToF 硬件重新组织</footer>
+
+</div>
+</body>
+</html>
